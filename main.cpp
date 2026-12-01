@@ -1,6 +1,5 @@
-п»ї#include <iostream>
+#include <iostream>
 #include <locale>
-#include <memory>
 #include "ConstantGenerator.h"
 #include "IStreamGenerator.h"
 #include "Matrix.h"
@@ -14,89 +13,105 @@ constexpr int RANDOM_MIN = -100;
 constexpr int RANDOM_MAX = 100;
 
 /**
- * @brief РЎРїРѕСЃРѕР±С‹ Р·Р°РїРѕР»РЅРµРЅРёСЏ РјР°С‚СЂРёС†С‹.
+ * @brief Способы заполнения матрицы.
  */
 enum class FillMethod { Random = 1, Manual = 2, Constant = 3, Zeros = 4 };
 
 /**
- * @brief РўРѕС‡РєР° РІС…РѕРґР° РІ РґРµРјРѕРЅСЃС‚СЂР°С†РёРѕРЅРЅСѓСЋ РїСЂРѕРіСЂР°РјРјСѓ.
+ * @brief Точка входа в демонстрационную программу.
  *
- * РРЅРёС†РёР°Р»РёР·РёСЂСѓРµС‚ РјР°С‚СЂРёС†Сѓ РІС‹Р±СЂР°РЅРЅС‹Рј СЃРїРѕСЃРѕР±РѕРј, РІС‹РІРѕРґРёС‚ РµС‘ РЅР° СЌРєСЂР°РЅ,
- * Р° Р·Р°С‚РµРј РїРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕ РїСЂРёРјРµРЅСЏРµС‚ Р—Р°РґР°РЅРёРµ 1 Рё Р—Р°РґР°РЅРёРµ 2 (Р’Р°СЂРёР°РЅС‚ 6)
- * Рє РЅРµР·Р°РІРёСЃРёРјС‹Рј РєРѕРїРёСЏРј РёСЃС…РѕРґРЅРѕР№ РјР°С‚СЂРёС†С‹.
+ * Инициализирует матрицу выбранным способом, выводит её на экран,
+ * а затем последовательно применяет Задание 1 и Задание 2
+ * к независимым копиям исходной матрицы.
  *
- * @return РљРѕРґ Р·Р°РІРµСЂС€РµРЅРёСЏ РїСЂРѕРіСЂР°РјРјС‹ (0 РїСЂРё СѓСЃРїРµС…Рµ, 1 РїСЂРё РѕС€РёР±РєРµ РІРІРѕРґР°).
+ * @return Код завершения программы (0 при успехе, 1 при ошибке ввода).
  */
 int main() {
     setlocale(LC_ALL, "Russian");
 
     long long n_ll = 0, m_ll = 0;
-    std::cout << "Р’РІРµРґРёС‚Рµ n Рё m: ";
+    std::cout << "Введите n и m: ";
 
-    // Р—Р°С‰РёС‚Р° РѕС‚ РЅРµРєРѕСЂСЂРµРєС‚РЅРѕРіРѕ РІРІРѕРґР° (РѕС‚СЂРёС†Р°С‚РµР»СЊРЅС‹Рµ РёР»Рё СЃР»РёС€РєРѕРј Р±РѕР»СЊС€РёРµ С‡РёСЃР»Р°)
+    // Защита от некорректного ввода (отрицательные или слишком большие числа)
     if (!(std::cin >> n_ll >> m_ll) || n_ll < 0 || m_ll < 0 || n_ll > 1000 || m_ll > 1000) {
-        std::cout << "РќРµРєРѕСЂСЂРµРєС‚РЅС‹Рµ СЂР°Р·РјРµСЂС‹ РјР°С‚СЂРёС†С‹\n";
+        std::cout << "Некорректные размеры матрицы\n";
         return 1;
     }
     const std::size_t n = static_cast<std::size_t>(n_ll);
     const std::size_t m = static_cast<std::size_t>(m_ll);
 
-    std::cout << "РЎРїРѕСЃРѕР± Р·Р°РїРѕР»РЅРµРЅРёСЏ:\n"
-        "1 - СЃР»СѓС‡Р°Р№РЅС‹Рµ\n"
-        "2 - СЃ РєР»Р°РІРёР°С‚СѓСЂС‹\n"
-        "3 - РєРѕРЅСЃС‚Р°РЅС‚Р°\n"
-        "4 - РЅСѓР»СЏРјРё\n"
-        "Р’Р°С€ РІС‹Р±РѕСЂ: ";
+    std::cout << "Способ заполнения:\n"
+        << static_cast<int>(FillMethod::Random)
+        << " - случайные\n"
+        << static_cast<int>(FillMethod::Manual)
+        << " - с клавиатуры\n"
+        << static_cast<int>(FillMethod::Constant)
+        << " - константа\n"
+        << static_cast<int>(FillMethod::Zeros)
+        << " - нулями\n";
     int input = 0;
     std::cin >> input;
     const auto choice = static_cast<FillMethod>(input);
 
-    std::unique_ptr<Generator> generator;
+
+    RandomGenerator randomGenerator(RANDOM_MIN, RANDOM_MAX);
+    IStreamGenerator streamGenerator(std::cin);
+    ConstantGenerator constantGenerator(0);
+
+    const Generator* generator = nullptr;
+
     switch (choice) {
     case FillMethod::Random:
-        generator = std::make_unique<RandomGenerator>(RANDOM_MIN, RANDOM_MAX);
+        generator = &randomGenerator;
         break;
+
     case FillMethod::Manual:
-        std::cout << "Р’РІРµРґРёС‚Рµ " << n * m << " С†РµР»С‹С… С‡РёСЃРµР»:\n";
-        generator = std::make_unique<IStreamGenerator>(std::cin);
+        std::cout << "Введите " << n * m
+            << " целых чисел:\n";
+        generator = &streamGenerator;
         break;
+
     case FillMethod::Constant: {
-        int value = 0;
-        std::cout << "Р’РІРµРґРёС‚Рµ РєРѕРЅСЃС‚Р°РЅС‚Сѓ: ";
+        int value;
+        std::cout << "Введите константу: ";
         std::cin >> value;
-        generator = std::make_unique<ConstantGenerator>(value);
+
+        constantGenerator = ConstantGenerator(value);
+        generator = &constantGenerator;
         break;
     }
+
     case FillMethod::Zeros:
-        generator = std::make_unique<ConstantGenerator>(0);
+        generator = &constantGenerator;
         break;
+
     default:
-        std::cout << "РќРµРІРµСЂРЅС‹Р№ РІС‹Р±РѕСЂ\n";
+        std::cout << "Неверный выбор\n";
         return 1;
     }
 
     try {
-        // РЎРѕР·РґР°РµРј РїРµСЂРІРѕРЅР°С‡Р°Р»СЊРЅСѓСЋ РјР°С‚СЂРёС†Сѓ
-        Matrix<int> original(n, m, *generator);
-        std::cout << "\nРСЃС…РѕРґРЅР°СЏ РјР°С‚СЂРёС†Р°:\n" << original.toString();
+        // Создаем первоначальную матрицу
+        Matrix<int> original(n, m, generator);
+        std::cout << "\nИсходная матрица:\n" << original.toString();
 
-        // Task1 вЂ” СЂР°Р±РѕС‚Р°РµС‚ СЃ РёСЃС…РѕРґРЅРѕР№ РјР°С‚СЂРёС†РѕР№
+        // Task1 — работает с исходной матрицой
         Matrix<int> forTask1 = original;
         Task1 task1(forTask1);
         task1.solve();
-        std::cout << "\nРџРѕСЃР»Рµ Р—Р°РґР°РЅРёСЏ 1 (РјР°РєСЃ. СЌР»РµРјРµРЅС‚ СЃС‚СЂРѕРєРё -> 0):\n"
+        std::cout << "\nПосле Задания 1 (макс. элемент строки -> 0):\n"
             << forTask1.toString();
 
-        // Task2 вЂ” СЂР°Р±РѕС‚Р°РµС‚ СЃ РёСЃС…РѕРґРЅРѕР№ РјР°С‚СЂРёС†РѕР№
+        // Task2 — работает с исходной матрицой
         Matrix<int> forTask2 = original;
         Task2 task2(forTask2);
         task2.solve();
-        std::cout << "\nРџРѕСЃР»Рµ Р—Р°РґР°РЅРёСЏ 2 (РІСЃС‚Р°РІРєР° РЅСѓР»РµРІРѕР№ СЃС‚СЂРѕРєРё РїРµСЂРµРґ СЃС‚СЂРѕРєР°РјРё,"
-            " РїРµСЂРІС‹Р№ СЌР»РµРјРµРЅС‚ РєРѕС‚РѕСЂС‹С… РґРµР»РёС‚СЃСЏ РЅР° 3):\n"
+        std::cout << "\nПосле Задания 2 (вставка нулевой строки перед строками,"
+            " первый элемент которых делится на 3):\n"
             << forTask2.toString();
     }
     catch (const std::exception& e) {
-        std::cout << "РћС€РёР±РєР°: " << e.what() << "\n";
+        std::cout << "Ошибка: " << e.what() << "\n";
         return 1;
     }
 
