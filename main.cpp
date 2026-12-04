@@ -58,7 +58,7 @@ int main() {
     IStreamGenerator streamGenerator(std::cin);
     ConstantGenerator constantGenerator(0);
 
-    const Generator* generator = nullptr;
+    Generator* generator;
 
     switch (choice) {
     case FillMethod::Random:
