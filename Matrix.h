@@ -45,9 +45,9 @@ namespace miit::algebra {
          * @param generator Указатель на генератор значений для заполнения матрицы.
          * @pre generator не должен быть равен nullptr.
          */
-        Matrix(const std::size_t rows, const std::size_t cols, const Generator* generator)
+        Matrix(const std::size_t rows, const std::size_t cols, const Generator& generator)
             : Matrix(rows, cols) {
-            fill(*generator);
+            fill(generator);
         }
 
         /**
