@@ -60,7 +60,7 @@ int main() {
         switch (choice) {
         case FillMethod::Random: {
             RandomGenerator generator(RANDOM_MIN, RANDOM_MAX);
-            original = Matrix<int>(n, m, &generator);
+            original = Matrix<int>(n, m, generator);
             break;
         }
 
@@ -69,7 +69,7 @@ int main() {
                 << " целых чисел:\n";
 
             IStreamGenerator generator(std::cin);
-            original = Matrix<int>(n, m, &generator);
+            original = Matrix<int>(n, m, generator);
             break;
         }
 
@@ -79,13 +79,13 @@ int main() {
             std::cin >> value;
 
             ConstantGenerator generator(value);
-            original = Matrix<int>(n, m, &generator);
+            original = Matrix<int>(n, m, generator);
             break;
         }
 
         case FillMethod::Zeros: {
             ConstantGenerator generator(0);
-            original = Matrix<int>(n, m, &generator);
+            original = Matrix<int>(n, m, generator);
             break;
         }
 
