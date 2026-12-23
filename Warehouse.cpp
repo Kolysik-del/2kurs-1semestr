@@ -1,6 +1,7 @@
 #include "Warehouse.h"
 
 #include <stdexcept>
+#include <utility>
 
 namespace
 {
@@ -62,54 +63,64 @@ void Warehouse::addProduct(const Product& product)
     products.push_back(product);
 }
 
-int Warehouse::addStore(const Store& store)
+int Warehouse::addStore(std::unique_ptr<Store> store)
 {
-    for (const Store& existing : stores)
+    if (!store)
     {
-        if (existing.getName() == store.getName() &&
-            existing.getAddress() == store.getAddress())
+        throw std::invalid_argument("Магазин не задан");
+    }
+    for (const auto& existing : stores)
+    {
+        if (existing->getName() == store->getName() &&
+            existing->getAddress() == store->getAddress())
         {
-            return existing.getId();
+            return existing->getId();
         }
-        if (existing.getId() == store.getId())
+        if (existing->getId() == store->getId())
         {
             throw std::invalid_argument("Клиент с таким ID уже есть");
         }
     }
-    for (const WholesaleClient& existing : wholesaleClients)
+    for (const auto& existing : wholesaleClients)
     {
-        if (existing.getId() == store.getId())
+        if (existing->getId() == store->getId())
         {
             throw std::invalid_argument("Клиент с таким ID уже есть");
         }
     }
-    stores.push_back(store);
-    return store.getId();
+    const int storeId = store->getId();
+    stores.push_back(std::move(store));
+    return storeId;
 }
 
-int Warehouse::addWholesaleClient(const WholesaleClient& client)
+int Warehouse::addWholesaleClient(std::unique_ptr<WholesaleClient> client)
 {
-    for (const Store& existing : stores)
+    if (!client)
     {
-        if (existing.getId() == client.getId())
+        throw std::invalid_argument("Оптовый клиент не задан");
+    }
+    for (const auto& existing : stores)
+    {
+        if (existing->getId() == client->getId())
         {
             throw std::invalid_argument("Клиент с таким ID уже есть");
         }
     }
-    for (const WholesaleClient& existing : wholesaleClients)
+    for (const auto& existing : wholesaleClients)
     {
-        if (existing.getName() == client.getName() &&
-            existing.getContactPerson() == client.getContactPerson())
+        if (existing->getName() == client->getName() &&
+            existing->getContactPerson() == client->getContactPerson())
         {
-            return existing.getId();
+            return existing->getId();
         }
-        if (existing.getId() == client.getId())
+        if (existing->getId() == client->getId())
         {
             throw std::invalid_argument("Клиент с таким ID уже есть");
         }
     }
-    wholesaleClients.push_back(client);
-    return client.getId();
+    const int clientId = client->getId();
+    wholesaleClients.push_back(std::move(client));
+    return clientId;
 }
 
 Product& Warehouse::findProduct(const int productId)
@@ -138,11 +149,11 @@ const Product& Warehouse::getProduct(const int productId) const
 
 const Store& Warehouse::getStore(const int storeId) const
 {
-    for (const Store& store : stores)
+    for (const auto& store : stores)
     {
-        if (store.getId() == storeId)
+        if (store->getId() == storeId)
         {
-            return store;
+            return *store;
         }
     }
     throw std::invalid_argument("Магазин не найден");
@@ -150,11 +161,11 @@ const Store& Warehouse::getStore(const int storeId) const
 
 const WholesaleClient& Warehouse::getWholesaleClient(const int clientId) const
 {
-    for (const WholesaleClient& client : wholesaleClients)
+    for (const auto& client : wholesaleClients)
     {
-        if (client.getId() == clientId)
+        if (client->getId() == clientId)
         {
-            return client;
+            return *client;
         }
     }
     throw std::invalid_argument("Оптовый клиент не найден");
@@ -289,18 +300,18 @@ std::vector<Sale> Warehouse::getSalesBetween(const std::string& startDate,
 std::vector<std::string> Warehouse::getClientsWithDiscount() const
 {
     std::vector<std::string> result;
-    for (const Store& store : stores)
+    for (const auto& store : stores)
     {
-        if (store.getDiscount() > 0)
+        if (store->getDiscount() > 0)
         {
-            result.push_back(store.getInfo());
+            result.push_back(store->getInfo());
         }
     }
-    for (const WholesaleClient& client : wholesaleClients)
+    for (const auto& client : wholesaleClients)
     {
-        if (client.getDiscount() > 0)
+        if (client->getDiscount() > 0)
         {
-            result.push_back(client.getInfo());
+            result.push_back(client->getInfo());
         }
     }
     return result;

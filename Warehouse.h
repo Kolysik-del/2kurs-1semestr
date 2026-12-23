@@ -5,6 +5,7 @@
 #include "Store.h"
 #include "WholesaleClient.h"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -25,11 +26,11 @@ private:
     /**
      * @brief Магазины клиенты склада
      */
-    std::vector<Store> stores;
+    std::vector<std::unique_ptr<Store>> stores;
     /**
      * @brief Оптовые клиенты склада
      */
-    std::vector<WholesaleClient> wholesaleClients;
+    std::vector<std::unique_ptr<WholesaleClient>> wholesaleClients;
     /**
      * @brief История продаж и заказов
      */
@@ -77,16 +78,16 @@ public:
     void addProduct(const Product& product);
     /**
      * @brief Зарегистрировать магазин или найти существующий
-     * @param store Магазин для добавления
+     * @param store Магазин, передаваемый во владение склада
      * @return ID зарегистрированного магазина
      */
-    int addStore(const Store& store);
+    int addStore(std::unique_ptr<Store> store);
     /**
      * @brief Зарегистрировать оптового клиента или найти существующего
-     * @param client Клиент для добавления
+     * @param client Клиент, передаваемый во владение склада
      * @return ID зарегистрированного клиента
      */
-    int addWholesaleClient(const WholesaleClient& client);
+    int addWholesaleClient(std::unique_ptr<WholesaleClient> client);
 
     /**
      * @brief Найти товар по идентификатору

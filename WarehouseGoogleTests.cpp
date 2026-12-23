@@ -2,6 +2,9 @@
 
 #include <gtest/gtest.h>
 #include <stdexcept>
+#include <memory>
+#include <type_traits>
+#include <utility>
 
 TEST(ProductTests, ConstructorAndStock)
 {
@@ -42,9 +45,9 @@ protected:
         warehouse.addProduct(Product(1, "Сахар", "Завод", 80, 100, 10));
         warehouse.addProduct(Product(2, "Мука", "Мельница", 50, 20, 5));
         warehouse.addProduct(Product(3, "Масло", "Завод", 150, 0, 6));
-        warehouse.addStore(Store(1, "Продукты", 5, "ул. Мира"));
-        warehouse.addStore(Store(2, "Без скидки", 0, "ул. Ленина"));
-        warehouse.addWholesaleClient(WholesaleClient(3, "Опт", 10, "Анна"));
+        warehouse.addStore(std::make_unique<Store>(1, "Продукты", 5, "ул. Мира"));
+        warehouse.addStore(std::make_unique<Store>(2, "Без скидки", 0, "ул. Ленина"));
+        warehouse.addWholesaleClient(std::make_unique<WholesaleClient>(3, "Опт", 10, "Анна"));
     }
 };
 
@@ -105,5 +108,50 @@ TEST_F(WarehouseTests, InvalidDateAndDuplicateIds)
 {
     EXPECT_THROW(warehouse.makeWholesaleSale(3, 1, 1, "2026-02-29"), std::invalid_argument);
     EXPECT_THROW(warehouse.addProduct(Product(1, "Иной", "Завод", 1, 1, 1)), std::invalid_argument);
-    EXPECT_THROW(warehouse.addStore(Store(3, "Другой", 0, "ул. Мира")), std::invalid_argument);
+    EXPECT_THROW(warehouse.addStore(std::make_unique<Store>(3, "Другой", 0, "ул. Мира")), std::invalid_argument);
 }
+
+TEST(ClientTests, CopyingIsForbidden)
+{
+    static_assert(!std::is_copy_constructible<Client>::value, "Client copy constructor");
+    static_assert(!std::is_copy_assignable<Client>::value, "Client copy assignment");
+    static_assert(!std::is_copy_constructible<Store>::value, "Store copy constructor");
+    static_assert(!std::is_copy_assignable<Store>::value, "Store copy assignment");
+    static_assert(!std::is_copy_constructible<WholesaleClient>::value, "WholesaleClient copy constructor");
+    static_assert(!std::is_copy_assignable<WholesaleClient>::value, "WholesaleClient copy assignment");
+}
+
+TEST_F(WarehouseTests, ClientOwnershipAndSaleId)
+{
+    auto store = std::make_unique<Store>("Новый магазин", 5, "ул. Новая");
+    const int id = store->getId();
+    const Store* original = store.get();
+    EXPECT_EQ(id, warehouse.addStore(std::move(store)));
+    EXPECT_EQ(nullptr, store.get());
+    EXPECT_EQ(original, &warehouse.getStore(id));
+    EXPECT_EQ(id, warehouse.addStore(std::make_unique<Store>("Новый магазин", 5, "ул. Новая")));
+    warehouse.makeStoreOrder(id, 1, 1, "2026-10-20");
+    EXPECT_EQ(id, warehouse.getAllSales().at(0).getClientId());
+    EXPECT_EQ(id, warehouse.getStoreOrders(id).at(0).getClientId());
+    EXPECT_THROW(warehouse.addStore(nullptr), std::invalid_argument);
+    EXPECT_THROW(warehouse.addWholesaleClient(nullptr), std::invalid_argument);
+}
+
+TEST(ClientTests, ClientIdentityReleasedAndStable)
+{
+    {
+        Warehouse warehouse("Warehouse");
+        auto buyer = std::make_unique<WholesaleClient>(1, "Buyer", 5, "Contact");
+        const auto* original = buyer.get();
+        EXPECT_EQ(1, warehouse.addWholesaleClient(std::move(buyer)));
+        EXPECT_EQ(nullptr, buyer.get());
+        for (int i = 2; i < 50; ++i)
+            warehouse.addWholesaleClient(std::make_unique<WholesaleClient>(i, "Buyer" + std::to_string(i), 5, "Contact"));
+        EXPECT_EQ(original, &warehouse.getWholesaleClient(1));
+        EXPECT_THROW(Store(1, "Duplicate", 0, "Address"), std::invalid_argument);
+        EXPECT_EQ(1, warehouse.addWholesaleClient(std::make_unique<WholesaleClient>("Buyer", 5, "Contact")));
+    }
+    Store reused(1, "Reused", 0, "Address");
+    EXPECT_EQ(1, reused.getId());
+}
+

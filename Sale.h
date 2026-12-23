@@ -17,9 +17,9 @@ private:
      */
     int id;
     /**
-     * @brief Клиенты, участвующие в продаже
+     * @brief Идентификатор клиента, участвующего в продаже
      */
-    std::vector<Client> clients;
+    int clientId;
     /**
      * @brief Товары, участвующие в продаже
      */
@@ -50,20 +50,10 @@ public:
     Sale(const int id, const Client& client, const Product& product,
          const int quantity, const std::string& date, const double total);
     /**
-     * @brief Получить данные клиента продажи
-     * @return Ссылка на клиента
-     */
-    const Client& getClient() const;
-    /**
      * @brief Получить данные товара продажи
      * @return Ссылка на товар
      */
     const Product& getProduct() const;
-    /**
-     * @brief Получить клиентов продажи
-     * @return Ссылка на вектор клиентов
-     */
-    const std::vector<Client>& getClients() const;
     /**
      * @brief Получить товары продажи
      * @return Ссылка на вектор товаров

@@ -39,16 +39,16 @@ public:
      */
     Client(const std::string& name, const double discount);
     /**
-     * @brief Скопировать клиента с сохранением ID
+     * @brief Запрет копирования клиента
      * @param other Исходный клиент
      */
-    Client(const Client& other);
+    Client(const Client& other) = delete;
     /**
-     * @brief Присвоить данные клиента с сохранением ID
+     * @brief Запрет копирующего присваивания клиента
      * @param other Исходный клиент
      * @return Ссылка на текущего клиента
      */
-    Client& operator=(const Client& other);
+    Client& operator=(const Client& other) = delete;
     /**
      * @brief Уничтожить экземпляр клиента
      */

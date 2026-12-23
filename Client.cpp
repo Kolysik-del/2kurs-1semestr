@@ -29,32 +29,6 @@ Client::Client(const std::string& name, const double discount)
 {
 }
 
-Client::Client(const Client& other)
-    : id(other.id), name(other.name), discount(other.discount)
-{
-    activeIds.push_back(id);
-}
-
-Client& Client::operator=(const Client& other)
-{
-    if (this != &other)
-    {
-        name = other.name;
-        discount = other.discount;
-        if (id != other.id)
-        {
-            activeIds.push_back(other.id);
-            const auto it = std::find(activeIds.begin(), activeIds.end(), id);
-            if (it != activeIds.end())
-            {
-                activeIds.erase(it);
-            }
-            id = other.id;
-        }
-    }
-    return *this;
-}
-
 Client::~Client()
 {
     const auto it = std::find(activeIds.begin(), activeIds.end(), id);

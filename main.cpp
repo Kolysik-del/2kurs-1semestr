@@ -2,6 +2,8 @@
 
 #include <functional>
 #include <iostream>
+#include <memory>
+#include <utility>
 #include <vector>
 #ifdef _WIN32
 #include <windows.h>
@@ -21,16 +23,14 @@ int main()
     warehouse.addProduct(Product(2, "Мука", "Мельница", 60, 80, 5));
     warehouse.addProduct(Product(3, "Масло", "Молочный завод", 150, 30, 6));
 
-    const Store store(1, "Магазин Продукты", 5, "ул. Ленина, 10");
-    const Store secondStore(2, "Магазин Рядом", 0, "ул. Мира, 5");
-    const WholesaleClient buyer(3, "ОптТорг", 10, "Иван Петров");
-    warehouse.addStore(store);
-    warehouse.addStore(secondStore);
-    warehouse.addWholesaleClient(buyer);
+    warehouse.addStore(std::make_unique<Store>(1, "Магазин Продукты", 5, "ул. Ленина, 10"));
+    warehouse.addStore(std::make_unique<Store>(2, "Магазин Рядом", 0, "ул. Мира, 5"));
+    warehouse.addWholesaleClient(std::make_unique<WholesaleClient>(3, "ОптТорг", 10, "Иван Петров"));
 
     const std::vector<std::reference_wrapper<const Client>> clients =
     {
-        std::cref(store), std::cref(secondStore), std::cref(buyer)
+        std::cref(warehouse.getStore(1)), std::cref(warehouse.getStore(2)),
+        std::cref(warehouse.getWholesaleClient(3))
     };
 
     std::cout << "Клиенты склада:\n";
@@ -69,20 +69,20 @@ int main()
     }
     std::cout << "\n5. Автоматическое присвоение ID:\n";
     
-    const Store newStore("Магазин Новый", 5, "ул. Складская, 7");
-    const WholesaleClient newBuyer("Новый оптовик", 10, "Пётр Смирнов");
+    auto newStore = std::make_unique<Store>("Магазин Новый", 5, "ул. Складская, 7");
+    auto newBuyer = std::make_unique<WholesaleClient>("Новый оптовик", 10, "Пётр Смирнов");
     const Product newProduct("Гречка", "Крупяной завод", 90, 40, 5);
     
-    const int newStoreId = warehouse.addStore(newStore);
-    const int newBuyerId = warehouse.addWholesaleClient(newBuyer);
+    const int newStoreId = warehouse.addStore(std::move(newStore));
+    const int newBuyerId = warehouse.addWholesaleClient(std::move(newBuyer));
     warehouse.addProduct(newProduct);
     
     std::cout << "ID нового магазина: " << newStoreId << '\n';
     std::cout << "ID нового оптовика: " << newBuyerId << '\n';
     std::cout << "ID нового товара: " << newProduct.getId() << '\n';
     
-    const Store sameStore("Магазин Новый", 5, "ул. Складская, 7");
-    const int existingStoreId = warehouse.addStore(sameStore);
+    auto sameStore = std::make_unique<Store>("Магазин Новый", 5, "ул. Складская, 7");
+    const int existingStoreId = warehouse.addStore(std::move(sameStore));
     
     std::cout << "Повторная регистрация магазина, ID в системе: "
               << existingStoreId << '\n';

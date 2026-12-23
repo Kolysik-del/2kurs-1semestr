@@ -4,7 +4,7 @@
 
 Sale::Sale(const int id, const Client& client, const Product& product,
            const int quantity, const std::string& date, const double total)
-    : id(id), clients{client}, products{product},
+    : id(id), clientId(client.getId()), products{product},
       quantity(quantity), date(date), total(total)
 {
     if (id <= 0 || client.getId() <= 0 || product.getId() <= 0 ||
@@ -15,11 +15,9 @@ Sale::Sale(const int id, const Client& client, const Product& product,
 }
 
 int Sale::getId() const { return id; }
-const Client& Sale::getClient() const { return clients.front(); }
 const Product& Sale::getProduct() const { return products.front(); }
-const std::vector<Client>& Sale::getClients() const { return clients; }
 const std::vector<Product>& Sale::getProducts() const { return products; }
-int Sale::getClientId() const { return getClient().getId(); }
+int Sale::getClientId() const { return clientId; }
 int Sale::getProductId() const { return getProduct().getId(); }
 int Sale::getQuantity() const { return quantity; }
 const std::string& Sale::getDate() const { return date; }
